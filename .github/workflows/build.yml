@@ -9,6 +9,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
+      - run: printf 'APP_ID=1\nAPP_HASH=test\n' > API_KEYS
       - run: chmod +x gradlew
       - run: ./gradlew :TMessagesProj_App:assembleAfatDebug
       - uses: actions/upload-artifact@v4
