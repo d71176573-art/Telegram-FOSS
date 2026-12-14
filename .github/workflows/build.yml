@@ -29,11 +29,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
-      - run: printf 'APP_ID=1\nAPP_HASH=test\n' > API_KEYS
-      - run: chmod +x gradlew
-      - run: ./gradlew :TMessagesProj_App:assembleAfatDebug
-      - run: ls -R TMessagesProj_App/build/outputs/apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: flogram-apk
-          path: TMessagesProj_App/build/outputs/apk
+      - name: API keys
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: printf 'APP_ID=%s\nAPP_HASH=%s\n' "$API_ID" "$API_HASH" > API_KEYS
+      - name: Rename app
+        run: |
+          grep -rl "Telegr
