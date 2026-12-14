@@ -11,6 +11,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
+      - name: Native deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build golang nasm yasm
+          NDKV=$(grep -h 'ndkVersion' TMessagesProj/build.gradle | grep -o '[0-9.]*[0-9]' | head -1)
+          echo "NDK version: $NDKV"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;$NDKV" || true
+          export NDK=$ANDROID_HOME/ndk/$NDKV
+          export NINJA_PATH=$(which ninja)
+          cd TMessagesProj/jni
+          ./build_libvpx_clang.sh
+          ./build_ffmpeg_clang.sh
+          ./patch_ffmpeg.sh
+          ./patch_boringssl.sh
+          ./build_boringssl.sh
       - run: printf 'APP_ID=1\nAPP_HASH=test\n' > API_KEYS
       - run: chmod +x gradlew
       - run: ./gradlew :TMessagesProj_App:assembleAfatDebug
