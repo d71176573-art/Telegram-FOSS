@@ -34,6 +34,9 @@ jobs:
           API_ID: ${{ secrets.API_ID }}
           API_HASH: ${{ secrets.API_HASH }}
         run: printf 'APP_ID=%s\nAPP_HASH=%s\n' "$API_ID" "$API_HASH" > API_KEYS
-      - name: Rename app
-        run: |
-          grep -rl "Telegr
+      - run: chmod +x gradlew
+      - run: ./gradlew :TMessagesProj_App:assembleAfatDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flogram-apk
+          path: TMessagesProj_App/build/outputs/apk
